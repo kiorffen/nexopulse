@@ -71,7 +71,7 @@ fun NexoCard(
 }
 
 /**
- * 哑光几何 Logo（与桌面端 Nexo 系列一致：无反光、微网格 + 脉搏节点）
+ * 哑光几何 Logo（对齐 NexoGrip / NexoSpeed 家族视觉：双色脉冲折轨 + 方角锚点，跟随主题实时变色）
  */
 @Composable
 fun NexoLogoMark(modifier: Modifier = Modifier.size(26.dp)) {
@@ -79,27 +79,46 @@ fun NexoLogoMark(modifier: Modifier = Modifier.size(26.dp)) {
     Canvas(
         modifier = modifier
             .clip(RoundedCornerShape(7.dp))
-            .background(if (c.isDark) Color(0xFF0F172A) else Color(0xFFE8EEF5))
-            .border(1.dp, c.border, RoundedCornerShape(7.dp))
+            .background(c.logoTile)
+            .border(1.dp, c.logoBorder, RoundedCornerShape(7.dp))
     ) {
         val w = size.width
         val h = size.height
-        val line = Path().apply {
-            moveTo(w * 0.14f, h * 0.56f)
-            lineTo(w * 0.30f, h * 0.56f)
+        val stroke = Stroke(width = w * 0.088f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        // 完整折轨（冷白主色）
+        val fullLine = Path().apply {
+            moveTo(w * 0.16f, h * 0.54f)
+            lineTo(w * 0.30f, h * 0.54f)
             lineTo(w * 0.40f, h * 0.28f)
-            lineTo(w * 0.54f, h * 0.72f)
-            lineTo(w * 0.65f, h * 0.44f)
-            lineTo(w * 0.74f, h * 0.56f)
-            lineTo(w * 0.86f, h * 0.56f)
+            lineTo(w * 0.52f, h * 0.72f)
+            lineTo(w * 0.63f, h * 0.42f)
+            lineTo(w * 0.71f, h * 0.54f)
+            lineTo(w * 0.84f, h * 0.54f)
         }
-        drawPath(
-            path = line,
-            color = c.accent,
-            style = Stroke(width = w * 0.08f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawPath(path = fullLine, color = c.logoPrimary, style = stroke)
+        // 前半强调段（主题主色）
+        val accentLine = Path().apply {
+            moveTo(w * 0.16f, h * 0.54f)
+            lineTo(w * 0.30f, h * 0.54f)
+            lineTo(w * 0.40f, h * 0.28f)
+            lineTo(w * 0.52f, h * 0.72f)
+        }
+        drawPath(path = accentLine, color = c.logoAccent, style = stroke)
+        // 两个哑光方角锚点（呼应 NexoSpeed / NexoGrip）
+        val dotSize = w * 0.105f
+        val dotRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.03f, w * 0.03f)
+        drawRoundRect(
+            color = c.logoMuted,
+            topLeft = Offset(w * 0.17f, h * 0.18f),
+            size = androidx.compose.ui.geometry.Size(dotSize, dotSize),
+            cornerRadius = dotRadius
         )
-        drawCircle(color = c.green, radius = w * 0.07f, center = Offset(w * 0.40f, h * 0.28f))
-        drawCircle(color = c.accent, radius = w * 0.065f, center = Offset(w * 0.54f, h * 0.72f))
+        drawRoundRect(
+            color = c.logoMuted,
+            topLeft = Offset(w * 0.72f, h * 0.72f),
+            size = androidx.compose.ui.geometry.Size(dotSize, dotSize),
+            cornerRadius = dotRadius
+        )
     }
 }
 

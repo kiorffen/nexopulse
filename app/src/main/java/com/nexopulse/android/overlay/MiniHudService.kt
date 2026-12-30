@@ -64,15 +64,15 @@ class MiniHudService : Service() {
             orientation = LinearLayout.VERTICAL
             setPadding(padH, padV, padH, padV)
             background = GradientDrawable().apply {
-                setColor(Color.parseColor("#E0090D16"))
+                setColor(Color.parseColor("#E61A1F24"))
                 cornerRadius = 12f * density
-                setStroke((1 * density).toInt(), Color.parseColor("#3D94A3B8"))
+                setStroke((1 * density).toInt(), Color.parseColor("#FF2D353E"))
             }
         }
 
         val tv = TextView(this).apply {
             text = "CPU --%  RAM --G\nTMP --℃  ↓ --"
-            setTextColor(Color.parseColor("#E2E8F0"))
+            setTextColor(Color.parseColor("#E6EAEE"))
             textSize = 11f
             typeface = Typeface.MONOSPACE
             setLineSpacing(2f * density, 1f)

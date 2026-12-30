@@ -53,8 +53,8 @@ class MainActivity : ComponentActivity() {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
             // 动态同步状态栏/导航栏图标明暗色
-            LaunchedEffect(uiState.isDarkTheme) {
-                val style = if (uiState.isDarkTheme) {
+            LaunchedEffect(uiState.themeId) {
+                val style = if (uiState.themeId.isDark) {
                     SystemBarStyle.dark(Color.TRANSPARENT)
                 } else {
                     SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
 
-            NexoPulseTheme(darkTheme = uiState.isDarkTheme) {
+            NexoPulseTheme(themeId = uiState.themeId) {
                 NexoPulseRoot(uiState = uiState, viewModel = viewModel)
             }
         }

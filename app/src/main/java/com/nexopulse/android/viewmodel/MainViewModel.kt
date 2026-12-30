@@ -10,6 +10,7 @@ import com.nexopulse.android.data.model.ProcessInfoItem
 import com.nexopulse.android.data.model.ShizukuStatus
 import com.nexopulse.android.data.model.TelemetrySnapshot
 import com.nexopulse.android.overlay.MiniHudService
+import com.nexopulse.android.ui.theme.NexoThemeId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +39,8 @@ enum class PortStateFilter(val label: String) { ALL("全部"), LISTEN("LISTEN"),
 
 data class MainUiState(
     val activeTab: MainTab = MainTab.OVERVIEW,
-    val isDarkTheme: Boolean = true,
+    val themeId: NexoThemeId = NexoThemeId.SLATE_TEAL,
+    val lastDarkThemeId: NexoThemeId = NexoThemeId.SLATE_TEAL,
     val isSampling: Boolean = true,
     val isHudRunning: Boolean = false,
     val snapshot: TelemetrySnapshot = TelemetrySnapshot(),
@@ -63,9 +65,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("nexopulse_prefs", Context.MODE_PRIVATE)
     private val repo = (application as NexoPulseApp).telemetryRepository
 
-    private val _uiState = MutableStateFlow(
-        MainUiState(isDarkTheme = prefs.getBoolean("dark_theme", true))
-    )
+    private val _uiState = MutableStateFlow(run {
+        val savedKey = prefs.getString("theme_id", null)
+        val initial = if (savedKey != null) {
+            NexoThemeId.fromKey(savedKey)
+        } else if (prefs.getBoolean("dark_theme", true)) {
+            NexoThemeId.SLATE_TEAL
+        } else {
+            NexoThemeId.MONO_PAPER
+        }
+        val lastDark = NexoThemeId.fromKey(prefs.getString("last_dark_theme_id", NexoThemeId.SLATE_TEAL.storageKey))
+            .let { if (it.isDark) it else NexoThemeId.SLATE_TEAL }
+        MainUiState(themeId = initial, lastDarkThemeId = lastDark)
+    })
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
     init {
@@ -88,10 +100,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(activeTab = tab) }
     }
 
+    fun selectTheme(themeId: NexoThemeId) {
+        val nextDark = if (themeId.isDark) themeId else _uiState.value.lastDarkThemeId
+        prefs.edit()
+            .putString("theme_id", themeId.storageKey)
+            .putString("last_dark_theme_id", nextDark.storageKey)
+            .putBoolean("dark_theme", themeId.isDark)
+            .apply()
+        _uiState.update { it.copy(themeId = themeId, lastDarkThemeId = nextDark) }
+    }
+
     fun toggleTheme() {
-        val next = !_uiState.value.isDarkTheme
-        prefs.edit().putBoolean("dark_theme", next).apply()
-        _uiState.update { it.copy(isDarkTheme = next) }
+        val cur = _uiState.value
+        val next = if (cur.themeId.isDark) NexoThemeId.MONO_PAPER else cur.lastDarkThemeId
+        selectTheme(next)
     }
 
     fun toggleSampling() {

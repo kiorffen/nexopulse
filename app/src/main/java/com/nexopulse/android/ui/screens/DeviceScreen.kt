@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +31,9 @@ import com.nexopulse.android.data.model.ShizukuStatus
 import com.nexopulse.android.ui.components.KvRow
 import com.nexopulse.android.ui.components.NexoBadge
 import com.nexopulse.android.ui.components.NexoCard
+import com.nexopulse.android.ui.theme.ALL_NEXO_THEMES
 import com.nexopulse.android.ui.theme.NexoTheme
+import com.nexopulse.android.ui.theme.NexoThemeId
 import com.nexopulse.android.viewmodel.MainUiState
 import java.util.Locale
 
@@ -37,7 +41,7 @@ import java.util.Locale
 fun DeviceScreen(
     uiState: MainUiState,
     onRequestShizuku: () -> Unit,
-    onToggleTheme: () -> Unit,
+    onSelectTheme: (NexoThemeId) -> Unit,
     onToggleHud: () -> Unit
 ) {
     val c = NexoTheme.colors
@@ -134,40 +138,95 @@ fun DeviceScreen(
             }
         }
 
-        // 外观与悬浮微窗
+        // 外观（4 套 Nexo 家族哑光色板）与悬浮微窗
         item {
             NexoCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("外观与微窗设置", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.textPrimary)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        DeviceBtn(
-                            label = if (uiState.isDarkTheme) "主题：Midnight Aurora" else "主题：Daylight Paper",
-                            fg = c.textPrimary,
-                            bg = c.elevatedBg,
-                            modifier = Modifier.weight(1f),
-                            onClick = onToggleTheme
-                        )
-                        DeviceBtn(
-                            label = if (uiState.isHudRunning) "关闭悬浮微窗" else "开启悬浮微窗",
-                            fg = if (uiState.isHudRunning) c.red else c.accent,
-                            bg = if (uiState.isHudRunning) c.redSoft else c.accentSoft,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            if (!uiState.isHudRunning && !Settings.canDrawOverlays(context)) {
-                                runCatching {
-                                    context.startActivity(
-                                        Intent(
-                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                            Uri.parse("package:${context.packageName}")
-                                        )
-                                    )
+                        Text("主题与微窗设置", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.textPrimary)
+                        Text(uiState.themeId.displayName, fontSize = 11.sp, color = c.accent, fontWeight = FontWeight.Medium)
+                    }
+
+                    // 2x2 哑光主题色卡
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ALL_NEXO_THEMES.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                pair.forEach { preset ->
+                                    val selected = uiState.themeId == preset.id
+                                    Row(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(if (selected) c.accentSoft else c.elevatedBg)
+                                            .border(
+                                                1.dp,
+                                                if (selected) c.accent else c.border,
+                                                RoundedCornerShape(10.dp)
+                                            )
+                                            .clickable { onSelectTheme(preset.id) }
+                                            .padding(horizontal = 10.dp, vertical = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(20.dp)
+                                                .clip(CircleShape)
+                                                .background(preset.logoTile)
+                                                .border(1.dp, preset.logoBorder, CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(8.dp)
+                                                    .clip(CircleShape)
+                                                    .background(preset.accent)
+                                            )
+                                        }
+                                        Column {
+                                            Text(
+                                                text = preset.id.displayName,
+                                                fontSize = 12.sp,
+                                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                                color = if (selected) c.accent else c.textPrimary
+                                            )
+                                            Text(
+                                                text = preset.id.note,
+                                                fontSize = 10.sp,
+                                                color = c.textMuted,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
                                 }
-                            } else {
-                                onToggleHud()
                             }
+                        }
+                    }
+
+                    DeviceBtn(
+                        label = if (uiState.isHudRunning) "关闭右上角悬浮微窗 HUD" else "开启右上角悬浮微窗 HUD",
+                        fg = if (uiState.isHudRunning) c.red else c.accent,
+                        bg = if (uiState.isHudRunning) c.redSoft else c.accentSoft,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (!uiState.isHudRunning && !Settings.canDrawOverlays(context)) {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                        Uri.parse("package:${context.packageName}")
+                                    )
+                                )
+                            }
+                        } else {
+                            onToggleHud()
                         }
                     }
                 }

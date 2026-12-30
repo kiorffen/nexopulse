@@ -214,7 +214,7 @@ fun NexoPulseRoot(
                     MainTab.DEVICE -> DeviceScreen(
                         uiState = uiState,
                         onRequestShizuku = { viewModel.requestShizuku() },
-                        onToggleTheme = { viewModel.toggleTheme() },
+                        onSelectTheme = { viewModel.selectTheme(it) },
                         onToggleHud = onToggleHud
                     )
                 }

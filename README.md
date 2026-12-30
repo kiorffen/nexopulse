@@ -4,12 +4,12 @@ English | [简体中文](./README.zh-CN.md)
 
 A matte, lightweight, native Android task manager & background governance monitor built with **Kotlin + Jetpack Compose (Material 3) + Shizuku**.
 
-Designed with the same restrained visual language as the Nexo family (**Midnight Aurora** dark & **Daylight Paper** light themes), tabular monospace metrics, fixed-height rows, and zero fake data.
+Designed with the same restrained matte visual language as the Nexo family (**NexoGrip** & **NexoSpeed** shared palettes: **Slate Teal**, **Sage Charcoal**, **Warm Clay**, and **Mono Paper**), tabular monospace metrics, fixed-height rows, and zero fake data.
 
 <p align="center">
-  <img src="./docs/screenshots/overview-dark.png" width="240" alt="Midnight Aurora Dark" />
+  <img src="./docs/screenshots/overview-dark.png" width="240" alt="Slate Teal Dark" />
   &nbsp;&nbsp;
-  <img src="./docs/screenshots/overview-light.png" width="240" alt="Daylight Paper Light" />
+  <img src="./docs/screenshots/overview-light.png" width="240" alt="Mono Paper Light" />
 </p>
 
 ## Highlights
@@ -18,7 +18,7 @@ Designed with the same restrained visual language as the Nexo family (**Midnight
   - **L1 Standard (No Root / No Shizuku)**: Real RAM / ZRAM, storage & external volumes, live network throughput & Wi-Fi/VPN details, battery temperature/power/health, thermal throttling status, refresh rate, hardware info, self process `meminfo`, and frozen app visibility.
   - **L2 Shizuku (Rootless via Wireless Debugging)**: Full `ps -A` process list (CPU/RAM/Name sort), `dumpsys meminfo` breakdown, **Governance** (running services, `PARTIAL_WAKE_LOCK` drain culprits, one-tap background restrict / freeze / force-stop / unfreeze), and collapsible `/proc/net` port lookup mapped to real app names.
 - **Floating Mini HUD**: Draggable matte overlay displaying live `CPU / RAM / Temp / Downlink`.
-- **Dual Matte Themes**: Instant toggle between **Midnight Aurora** (Dark) and **Daylight Paper** (Light), synced with Edge-to-Edge system bars.
+- **4 Matte Nexo Family Themes**: Instant toggle between **Slate Teal** (Dark) and **Mono Paper** (Light) from the top bar, plus **Sage Charcoal** and **Warm Clay** in the Device tab — all synced with the dynamic logo and Edge-to-Edge system bars.
 
 ## Download
 

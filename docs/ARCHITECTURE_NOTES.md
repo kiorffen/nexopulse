@@ -12,12 +12,13 @@
   - 进程行与端口行锁定固定行高（`60dp` / `58dp`），杜绝实时刷新时列表晃动。
   - 所有数字统一启用等宽表格数字特性（`fontFeatureSettings = "tnum"`）。
 
-## ADR-002 · 双主题色板（哑光克制）
+## ADR-002 · Nexo 家族 4 套哑光低饱和主题色板
 
-- **状态**：已实施（`v0.1.0`）
-- **暗黑默认（Midnight Aurora）**：`appBg #0B0F1A` / `titlebarBg #090D16` / `surfaceBg #111827` / `accent #38BDF8` / `green #34D399` / `purple #A78BFA` / `amber #FBBF24` / `red #F87171`。
-- **白色主题（Daylight Paper）**：`appBg #F6F8FB` / `titlebarBg #EDF1F7` / `surfaceBg #FFFFFF` / `accent #0284C7` / `green #059669` / `purple #7C3AED` / `amber #D97706` / `red #DC2626`。
-- 通过 `LocalNexoColors` 统一注入，持久化至 `SharedPreferences`。
+- **状态**：已升级（`v0.2.1` — 1:1 同步 `NexoGrip` / `NexoSpeed` 工业哑光色板）
+- **默认暗黑（石板青 `slate-teal`）**：`appBg #14181D` / `titlebarBg #181D23` / `surfaceBg #20272F` / `border #2D353E` / `accent #5EA6A0` / `green #63A682` / `amber #C99A54` / `red #C86D6D`。
+- **暗黑备选**：**炭墨松绿 (`sage-charcoal`, `#6FA882`)**、**暖陶灰黑 (`warm-clay`, `#C97B5D`)**。
+- **默认白色（浅岩极简 `mono-paper`）**：`appBg #F5F4F0` / `titlebarBg #ECEAE4` / `surfaceBg #FFFFFF` / `border #D6D3CB` / `accent #3E7C78` / `green #3C7E5D` / `amber #A67428` / `red #B04848`。
+- 通过 `LocalNexoColors` 统一注入，持久化至 `SharedPreferences`；顶栏明暗键一键在当前暗黑主题与浅岩极简之间切换，「设备」页提供 2×2 色卡网格。
 
 ## ADR-003 · 三档渐进式权限模型（L1 / L2 / L3）
 
@@ -33,3 +34,8 @@
 - **状态**：已实施（`v0.2.0`）
 - **背景**：真机 Shizuku 实测显示，手机端随机监听端口（`:5353` / `:32481` 等）日常排查价值较低。
 - **决策**：底部第 3 项升级为 **「治理」**（聚合 `dumpsys activity services` 常驻服务、`dumpsys power` WakeLock 息屏唤醒锁、`FLAG_SUSPENDED` / `pm list packages -d` 已冻结清单，提供限后台 / 冻结 / 强停 / 解冻操作）；原端口扫描切换为优先 `/proc/net` 映射真实应用名，折叠收纳至「网络」页底部。
+
+## ADR-005 · 哑光双色脉冲折轨 Logo
+
+- **状态**：已升级（`v0.2.1`）
+- **决策**：参考 `NexoGrip` / `NexoSpeed` 家族符号语言，移除旧版高亮细网格背景，统一采用 `#1A1F24` 底板 + `#2D353E` 极细圆角内框 + **双色脉冲折轨（`#5EA6A0` + `#E6EAEE`）** + 两个 **`#5E6A77` 哑光方角锚点**。App 内部 `NexoLogoMark` 随 4 套主题实时变色。
